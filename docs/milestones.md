@@ -182,7 +182,7 @@ correct position or drift to it gradually?
 
 ---
 
-## Milestone 7 — Clock synchronization
+## Milestone 7 — Clock synchronization [DONE]
 
 **Concept: clocks that drift apart can be pulled back together by asking a shared time source**
 
@@ -215,6 +215,31 @@ for NodeC (-100ppm) before and after syncing is turned on. Does the error go
 back to near zero? Does it creep up again between syncs? Then send the time
 messages through the chaos proxy with random delay. How far off does the
 correction get, and why?
+
+**How to run it:**
+
+1. From the project root, run `python src/run_cluster.py --experiment SYNC`.
+   This starts everything with much bigger drift than normal (NodeB +5000ppm,
+   NodeC -10000ppm) so it's easy to see, and every node syncs about every 5s.
+2. Watch the coordinator's lines for NodeC, e.g.
+   `[NodeC] Raw error: -305.2ms | Synced error: -15.5ms`.
+   **Raw error** (the clock if it were never fixed) keeps growing, about
+   -10ms every second. **Synced error** makes a sawtooth: it creeps to about
+   -46ms, then snaps back to about -5ms. NodeC prints
+   `[NodeC] SYNC: round trip 0.4ms, corrected clock by +45.9ms` at each sync.
+3. Press Ctrl+C to stop.
+4. Now run `python src/run_cluster.py --experiment SYNC-DELAY`. Same setup, but
+   the proxy holds each time request for a random time up to 0.5s
+   (`Forward time request from NodeC (Sync delay: ...ms)`). Heartbeats are not delayed.
+5. Watch NodeC again. The SYNC lines now show round trips of a few hundred ms,
+   and the synced error lands **ahead** of real time (positive), up to about +250ms.
+6. Press Ctrl+C to stop.
+
+**Findings & Observations:**
+- **Sync works:** In a 30s SYNC run, NodeC's raw error reached -305ms while its synced error stayed between about -5ms and -46ms. NodeB was the same in the other direction (raw +153ms, synced +7ms). Each sync corrected NodeC by about +46ms, which is how far -10000ppm drifts in ~4.5s.
+- **One sync isn't enough:** Between syncs the clock keeps drifting, so the error creeps up again (the sawtooth). Syncing more often makes the teeth smaller.
+- **Uneven delay breaks the estimate:** In SYNC-DELAY, only the trip *to* the coordinator is slow. The node assumes the delay was split evenly, so it thinks the reply is older than it really is and sets its clock too far forward. NodeC's synced error ended up between +50ms and +227ms after syncs — worse than the ~46ms it gets with no delay.
+- **A busy node makes a bad sample:** NodeC's first sync in SYNC-DELAY had a 1980ms round trip, because the node was sleeping while waiting to play when the reply arrived. It "corrected" by -839ms and its synced error hit -890ms, far worse than doing nothing. The next sync fixed it. Real NTP avoids this by throwing away samples with a long round trip.
 
 **Commit message:** `m7: node clocks sync to the coordinator using round-trip time`
 

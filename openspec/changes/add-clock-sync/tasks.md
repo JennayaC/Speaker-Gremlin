@@ -25,12 +25,12 @@
 
 - [x] 5.1 In `src/run_cluster.py`: build the three node commands from optional experiment keys `drifts` (default `[0, 50, -100]`) and `sync` (default False, adds `--sync`), instead of the hardcoded lines 67-69. Update the comment above `EXPERIMENTS` to list the new keys. Verify: `python src/run_cluster.py --experiment A` still runs exactly as before.
 - [x] 5.2 Add `"SYNC"` (`proxy_args: []`, coordinator on, `drifts: [0, 5000, -10000]`, `sync: True`) and `"SYNC-DELAY"` (same, `proxy_args: ["--sync-delay", "0.5"]`) with short comments like A/B/C. Verify: `--experiment Z` lists A, B, C, SYNC, SYNC-DELAY.
-- [ ] 5.3 Run `--experiment SYNC` for ~30s and `--experiment SYNC-DELAY` for ~30s. Verify: SYNC shows raw error growing (NodeC about −300 ms after 30s) while synced error stays small; SYNC-DELAY shows synced error jumping to positive values (up to ~+250 ms) after syncs. Note the real numbers for the docs.
+- [x] 5.3 Run `--experiment SYNC` for ~30s and `--experiment SYNC-DELAY` for ~30s. Verify: SYNC shows raw error growing (NodeC about −300 ms after 30s) while synced error stays small; SYNC-DELAY shows synced error jumping to positive values (up to ~+250 ms) after syncs. Note the real numbers for the docs.
 
 ## 6. Docs
 
-- [ ] 6.1 In `docs/milestones.md` M7: add `[DONE]` to the title, a "How to run it" section (SYNC, then SYNC-DELAY, what to look for from 5.3, Ctrl+C), and a short "Findings & Observations" with the real numbers from 5.3 (including the node-asleep risk from design.md if it showed up). Verify: following the steps gives the output described.
-- [ ] 6.2 In `README.md` "Quick way": add `SYNC` and `SYNC-DELAY` to the experiment names. Verify: names match the `EXPERIMENTS` dictionary.
+- [x] 6.1 In `docs/milestones.md` M7: add `[DONE]` to the title, a "How to run it" section (SYNC, then SYNC-DELAY, what to look for from 5.3, Ctrl+C), and a short "Findings & Observations" with the real numbers from 5.3 (including the node-asleep risk from design.md if it showed up). Verify: following the steps gives the output described.
+- [x] 6.2 In `README.md` "Quick way": add `SYNC` and `SYNC-DELAY` to the experiment names. Verify: names match the `EXPERIMENTS` dictionary.
 
 ## Workflow follow-up
 

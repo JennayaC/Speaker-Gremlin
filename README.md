@@ -46,7 +46,7 @@ From the project root, start every process at once. Press `Ctrl+C` to stop them 
 python src/run_cluster.py
 ```
 
-To run an experiment setup instead, add `--experiment A`, `--experiment B`, or `--experiment C` (see the Anchor Experiments in `docs/milestones.md` for what each one does):
+To run an experiment setup instead, add `--experiment A`, `--experiment B`, `--experiment C`, `--experiment SYNC`, or `--experiment SYNC-DELAY`. See `docs/milestones.md` for what each one does: A, B, and C are under Anchor Experiments, and SYNC and SYNC-DELAY are under Milestone 7. For example:
 ```bash
 python src/run_cluster.py --experiment A
 ```
